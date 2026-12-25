@@ -8,8 +8,8 @@
 
 ### Where to start
 
-- **TI BASIC** · Try [TI Breakout](Games/ti-breakout/), [Reverso](Games/reverso/) or [Hungarian Squares](Games/hungarian-squares/).
-- **Extended BASIC** · Try [Panzer Strike](Games/panzer-strike/) with 32K and DSK1, or [Leaper](Games/leaper/) with a joystick.
+- **TI BASIC** · Try [TI Breakout](Games/ti-breakout/), [Carom](Games/carom/) or [Hungarian Squares](Games/hungarian-squares/).
+- **Extended BASIC** · Try [Reverso](Games/reverso/), [Panzer Strike](Games/panzer-strike/) with 32K and DSK1, or [Leaper](Games/leaper/) with a joystick.
 - **Programming** · Explore [TI Forth](Programming/ti-forth/), its [assembly source disks](Programming/ti-forth-source/), [Super Bugger](Programming/super-bugger/) and [Nuts & Bolts](Programming/nuts-and-bolts/).
 - **Graphics** · Create title cards with [Video Titler](Graphics/video-titler/) or plot a function with [Plotter](Graphics/plotter-9/).
 - **Applications** · Apply the [TI-Writer](Utilities/ti-writer-update/) and [Multiplan](Utilities/multiplan-update/) updates to working copies of your own disks.
@@ -71,7 +71,7 @@
 | [Pot of Gold](Games/pot-of-gold/) | Tigercub Software | Extended BASIC and 32K |
 | [Preacher, Lawyer and Used Car Salesman](Games/preacher-lawyer-and-used-car-salesman/) | Jim Peterson / Tigercub Software | Extended BASIC |
 | [Quick ’n Think](Games/quick-n-think/) | Tigercub Software | Extended BASIC |
-| [Reverso](Games/reverso/) | Tigercub Software | Extended BASIC |
+| [Reverso](Games/reverso/) | Jim Peterson · Tigercub Software | Extended BASIC |
 | [Rithmatik](Games/rithmatik/) | Tigercub Software | Extended BASIC |
 | [Rock Runner](Games/rock-runner/) | Eric Lafortune | 32K, joystick and combined ROM/GROM cartridge support |
 | [Runaway Pig](Games/runaway-pig/) | Tigercub Software | Extended BASIC |

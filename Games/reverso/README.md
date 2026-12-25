@@ -1,8 +1,10 @@
 # Reverso
 
-**By** Tigercub Software
+**By** Jim Peterson · Tigercub Software
 
 **Requires** Extended BASIC
+
+Line 110 credits James W. Peterson and identifies this as the September 1984 Extended BASIC edition.
 
 ## Run
 
@@ -14,7 +16,7 @@ Use a compatible raw loader or import the tokenized file into a working disk as 
 
 ## Redistribution
 
-Share free of charge and retain the original notice. Line 130 in REVERSO contains the original distribution notice.
+Keep the copyright and distribution notices in lines 120–130 of `REVERSO`. Line 130 allows free sharing. Charging for the program or for copying it requires permission from Tigercub Software.
 
 ## Provenance
 
