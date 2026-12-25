@@ -1,0 +1,777 @@
+       TITL 'FORTH DRIVER WITH UTIL'
+       IDT  'FORTH'
+************************************************************
+TEMP0  EQU  0
+TEMP1  EQU  1
+TEMP2  EQU  2
+TEMP3  EQU  3
+TEMP4  EQU  4
+TEMP5  EQU  5
+TEMP6  EQU  6
+TEMP7  EQU  7
+U      EQU  8
+SP     EQU  9
+W      EQU  10
+LINK   EQU  11
+CRU    EQU  12
+IP     EQU  13
+R      EQU  14
+NEXT   EQU  15
+************************************************************
+MAINWS EQU  >8300        IN CONSOLE CPU RAM
+KYSTAT EQU  >837C
+KYCHAR EQU  >8375
+FAC    EQU  >834A        FLOATING POINT ACCUMULATOR
+SUBPTR EQU  >8356        POINTS TO SUBROUTINE NAMES IN VDP
+VSPTR  EQU  >836E
+DSKERR EQU  >8350        DISK DSR ERROR CODES HERE
+************************************************************
+       DEF  FORTH
+       REF  KEY,SEMIS
+*
+FF9900 EQU  >A000
+VDPSTA EQU  >8802
+GRMWA  EQU  >9C02
+GRMRA  EQU  >9802
+************************************************************
+       DORG >832E
+DODOES DECT SP           DUMMY COPY TO GET ADRESSES
+       MOV  W,*SP
+       MOV  LINK,W
+DOCOL  DECT R
+       MOV  IP,*R
+       MOV  W,IP
+$NEXT  MOV  *IP+,W
+DOEXEC MOV  *W+,TEMP1
+       B    *TEMP1
+$SEMIS MOV  *R+,IP
+       MOV  *IP+,W
+       MOV  *W+,TEMP1
+       B    *TEMP1
+       DORG 0
+UBASE  BSS  6             BASE OF USER VARIABLES
+$UCONS BSS  2             06 USER UCONS
+$S0    BSS  2             08 USER S0
+$R0    BSS  2             0A USER R0 { R0$
+$U0    BSS  2             0C USER U0
+       BSS  2             0E USER TIB
+       BSS  2             10 USER WIDTH
+       BSS  2             12 USER DP
+$SYS   BSS  2             14 USER SYS$
+CURPO$ BSS  2             16 USER CURPOS
+       BSS  2             18 USER INTLNK
+       BSS  2             1A USER WARNING
+       BSS  2             1C USER C/L$ { CL$
+       BSS  2             1E USER FIRST$
+       BSS  2             20 USER LIMIT$
+       BSS  2             22 USER B/BUF$ { BBUF$
+       BSS  2             24 USER B/SCR$ { BSCR$
+$DKFLO BSS  2             26 USER DISK_LO  (LOW DISK FENCE)
+$DKFHI BSS  2             28 USER DISK_HI  (HIGH DISK FENCE)
+$DKSIZ BSS  2             2A USER DISK_SIZE (IN SCREENS)
+$DKBUF BSS  2             2C USER DISK_BUF  (BUFFER LOC IN VDP. SIZE=1K)  1K)
+$PABS  BSS  2             2E USER PABS  (AREA FOR PABS ETC.)
+$SWDTH BSS  2             30 USER SCRN_WIDTH
+$SSTRT BSS  2             32 USER SCRN_START
+$SEND  BSS  2             34 USER SCRN_END
+$ISR   BSS  2             36 USER ISR
+$ALTI  BSS  2             38 USER ALTIN
+$ALTO  BSS  2             3A USER ALTOUT
+       BSS  2             3C USER FENCE
+       BSS  2             3E USER BLK
+       BSS  2             40 USER IN
+$OUT   BSS  2             42 USER OUT
+       BSS  2             44 USER SCR
+$OFFST BSS  2             46 USER OFFSET
+       BSS  2             48 USER CONTEXT
+       BSS  2             4A USER CURRENT
+       BSS  2             4C USER STATE
+       BSS  2             4E USER BASE
+       BSS  2             50 USER DPL
+       BSS  2             52 USER FLD
+       BSS  2             54 USER CSP
+       BSS  2             56 USER R# { RNUM
+       BSS  2             58 USER HLD
+       BSS  2             5A USER USE
+       BSS  2             5C USER PREV
+       BSS  2             5E
+FORLNK BSS  2             60 USER FORTH_LINK
+       BSS  2             62
+       BSS  2             64 USER ECOUNT
+UMAX   BSS  0
+*
+*
+       DORG >BC80
+DPBASE BSS  >4320         START OF RAM DICTIONARY
+SPBASE BSS  0             BASE OF PARAMETER STACK
+       BSS  82            TEXT INPUT BUFFER
+RBASE  EQU  >3FFE         BASE OF RETURN STACK
+*
+*** UTILITY EQUATES ******
+       COPY "DSK2.UTILEQU"
+*
+       AORG >2002
+       DATA ENTLNK       PATCH TO MY ENTRY
+*
+       AORG >C000
+FMOVE  DECT SP           COPY TO MOVE TO CONSOLE RAM
+       MOV  W,*SP
+       MOV  LINK,W
+       DECT R
+       MOV  IP,*R
+       MOV  W,IP
+       MOV  *IP+,W
+       MOV  *W+,TEMP1
+       B    *TEMP1
+       MOV  *R+,IP
+       MOV  *IP+,W
+       MOV  *W+,TEMP1
+       B    *TEMP1
+*
+FORTH  LIMI 0
+       LWPI MAINWS
+       LI   TEMP1,FORTH-FMOVE
+       LI   TEMP2,FMOVE
+       LI   TEMP3,DODOES
+MLOOP  MOV  *TEMP2+,*TEMP3+
+       DECT TEMP1
+       JNE  MLOOP
+*
+*** INITIALIZE VDP STUFF
+*
+       LI   TEMP0,>01B0  BLANK SCREEN
+       BLWP @VWTR
+       LI   TEMP0,>030E  SET COLOR TABLE AT >0380
+       BLWP @VWTR
+       LI   TEMP0,>0401  SET PATTERN DESCRIPTOR TABLE >0800
+       BLWP @VWTR
+       LI   TEMP0,>0506  SET SPRITE ATTRIBUTE TABLE >0300
+       BLWP @VWTR
+       LI   TEMP0,>0601  SET SPRITE DESCRIPTOR TABLE >0800
+       BLWP @VWTR
+       LI   TEMP0,>07F4  SET TEXTMODE COLORS
+       BLWP @VWTR
+       LI   TEMP0,>2000  BLANK
+       LI   TEMP1,>960   TEXT-MODE SCREEN SIZE
+       LI   TEMP2,>0     SCREEN STARTS AT 0
+       BL   @FILLER      CLEAR SCREEN
+       LI   TEMP0,>FF00  CHAR FF
+       LI   TEMP1,>2048  BLOCK SIZE
+       LI   TEMP2,>800   STARTING LOCATION IN VDP
+       BL   @FILLER      FILL AREA WITH FF'S
+       LI   TEMP0,>81F0
+       SWPB TEMP0
+       MOVB TEMP0,@>83D4 USED TO UPDATE VDP REG EACH KEYSTROKE
+       MOVB TEMP0,@VDPWA FORCE TEXT MODE
+       SWPB TEMP0
+       MOVB TEMP0,@VDPWA
+       LI   TEMP0,>900   VDP LOCATION
+       MOV  TEMP0,@FAC
+       CLR  TEMP1        CLEAR GPL STATUS
+       MOVB TEMP1,@KYSTAT
+       LI   TEMP7,>3E0
+       MOV  TEMP7,@VSPTR
+       BLWP @GPLLNK      LOAD CAPITAL LETTER SHAPES
+       DATA >0018
+       LI   TEMP2,>1200
+       CB   TEMP2,@3     IF BYTE @3 IN THE CONSOLE IS >12 IT'S A 99/4
+       JEQ  FOUR         DON'T LOAD LOWER CASE IN A 99/4
+       LI   TEMP0,>0B00
+       MOV  TEMP0,@FAC
+       MOVB TEMP1,@KYSTAT
+       BLWP @GPLLNK      LOAD LOWER CASE IN 99/4A
+       DATA >004A
+*
+FOUR   LI   TEMP1,UBASE0
+       B    @FF9900      BRANCH TO ACMSRC
+*
+FILLER ORI  TEMP2,>4000  SET BIT FOR VDP WRITE
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA LS BYTE FIRST
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA THEN MS BYTE
+       NOP               KILL TIME
+FLLOOP MOVB TEMP0,@VDPWD WRITE A BYTE
+       DEC  TEMP1
+       JNE  FLLOOP       NOT DONE, FILL ANOTHER
+       B    *LINK
+*
+       DORG >2010
+*
+$BUFF  BSS  5*>404        I/O BUFFERS
+$LO    BSS  0
+*
+       AORG $LO
+*
+*
+*** INTERRUPT SERVICE
+*
+INT1   LI   TEMP1,INT2   FIX 'NEXT' SO THAT INTERRUPT IS
+       MOV  TEMP1,@2*NEXT+MAINWS  PROCESSED AT END OF
+       LWPI >83C0        NEXT 'CODE' WORD
+       RTWP
+*
+INT2   LIMI 0
+       MOVB @>83D4,TEMP0
+       SRL  TEMP0,8
+       ORI  TEMP0,>100
+       ANDI TEMP0,>FFDF
+       BLWP @VWTR        TURN OFF VDP INTERRUPTS
+       LI   NEXT,$NEXT   RESTORE 'NEXT'
+       SETO @INTACT
+       DECT R            SET UP RETURN LINKAGE
+       MOV  IP,*R
+       LI   IP,INT3
+       MOV  @$ISR(U),W   DO THE FORTH ROUTINE
+       B    @DOEXEC
+INT3   DATA $+2
+       DATA $+2
+       MOV  *R+,IP
+       CLR  @INTACT
+       MOVB @>83D4,TEMP0
+       SRL  TEMP0,8
+       AI   TEMP0,>100
+       MOVB @VDPSTA,TEMP1 REMOVE PENDING INTERRUPT
+       BLWP @VWTR
+       LIMI 2
+       B    *NEXT        CONTINUE NORMAL TASK
+*===========================================================
+BKLINK MOV  @INTACT,TEMP7
+       JNE  BKLIN1
+       LIMI 2
+BKLIN1 B    *LINK
+*===========================================================
+*
+$SYS$  LIMI 0
+       MOV  @SYSTAB(TEMP1),TEMP0
+       B    *TEMP0
+       DATA DSK          CODE=-18 DRIVE SELECTION
+       DATA DSK          CODE=-16 READ DISK
+       DATA DSK          CODE=-14 WRITE DISK
+       DATA GXY          CODE=-12 GOTOXY
+       DATA QKY          CODE=-10 ?KEY
+       DATA QTM          CODE=-8  ?TERMINAL
+       DATA CLF          CODE=-6  CRLF
+       DATA EMT          CODE=-4  EMIT
+       DATA KY           CODE=-2  KEY
+SYSTAB DATA SBW          CODE=0   VSBW
+       DATA MBW          CODE=2   VMBW
+       DATA SBR          CODE=4   VSBR
+       DATA MBR          CODE=6   VMBR
+       DATA WTR          CODE=8   VWTR
+       DATA GPL          CODE=10  GPLLNK
+       DATA XML          CODE=12  XMLLNK
+       DATA DSR          CODE=14  DSRLNK
+       DATA CLS          CODE=16  CLS
+       DATA FMT          CODE=18  FORMAT-DISK
+       DATA FILL         CODE=20  VFILL
+       DATA AOX          CODE=22  VAND
+       DATA AOX          CODE=24  VOR
+       DATA AOX          CODE=26  VXOR
+*
+*== THIS IS A VDP SINGLE BYTE WRITE.  CODE=0  ==============
+*
+SBW    MOV  *SP+,TEMP0   VDP ADDRESS (DESTINATION)
+       MOV  *SP+,TEMP1   CHARACTER TO WRITE
+       SWPB TEMP1        GET IN LEFT BYTE
+       BLWP @VSBW
+       B    @BKLINK
+*
+*== THIS IS A VDP MULTI BYTE WRITE.  CODE=2   ==============
+*
+MBW    MOV  *SP+,TEMP2   NUMBER OF BYTE TO MOVE
+       MOV  *SP+,TEMP0   VDP ADDRESS (DESTINATION)
+       MOV  *SP+,TEMP1   RAM ADDRESS (SOURCE)
+       BLWP @VMBW
+       B    @BKLINK
+*
+*== THIS IS A VDP SINGLE BYTE READ.  CODE=4   ==============
+*
+SBR    MOV  *SP,TEMP0    VDP ADDRESS (SOURCE)
+       BLWP @VSBR
+       SRL  TEMP1,8      CHARACTER TO RIGHT HALF FOR FORTH
+       MOV  TEMP1,*SP    STACK IT
+       B    @BKLINK
+*
+*== THIS IS A VDP MULTI BYTE READ.  CODE=6    ==============
+*
+MBR    MOV  *SP+,TEMP2   NUMBER OF BYTES TO READ
+       MOV  *SP+,TEMP1   RAM ADDRESS (DESTINATION)
+       MOV  *SP+,TEMP0   VDP ADDRESS (SOURCE)
+       BLWP @VMBR
+       B    @BKLINK
+*
+*== VDP REGISTER WRITE.  CODE=8               ==============
+*
+WTR    MOV  *SP+,TEMP1   VDP REGISTER NUMBER
+       MOV  *SP+,TEMP0   DATA FOR REGISTER
+       SWPB TEMP1        GET REGISTER TO LEFT BYTE
+       MOVB TEMP1,TEMP0  PLACE WITH DATA
+       BLWP @VWTR
+       B    @BKLINK
+*
+*== THIS IS THE GPL LINK UTILITY.  CODE=10    ==============
+*
+GPL    CLR  TEMP0
+       MOVB TEMP0,@KYSTAT
+       LI   TEMP0,>0420       CONSTRUCT THE BLWP INSTRUCTION
+       LI   TEMP1,GPLLNK      TO THE GPLLNK UTILITY
+       MOV  *SP+,TEMP2        WITH THIS DATA IDENTIFYING THE ROUTINE
+       LI   TEMP3,>045B       CONSTRUCT THE B *LINK INSTRUCTION
+       MOV  LINK,TEMP4        SAVE LINK ADDRESS
+       BL   @2*TEMP0+MAINWS   EXECUTE THE ABOVE INSTRUCTIONS
+       MOV  TEMP4,LINK        AND RECONSTRUCT LINK
+       B    @BKLINK
+*
+*== THIS IS THE XML LINK UTILITY.  CODE=12    ==============
+*
+XML    LI   TEMP0,>0420       CONSTRUCT THE BLWP INSTRUCTION
+       LI   TEMP1,XMLLNK      TO THE XMLLNK UTILITY
+       MOV  *SP+,TEMP2        WITH THIS DATA IDENTIFYING THE ROUTINE
+       LI   TEMP3,>045B       CONSTRUCT THE B *LINK INSTRUCTION
+       MOV  LINK,TEMP4        SAVE LINK ADDRESS
+       BL   @2*TEMP0+MAINWS   EXECUTE THE ABOVE INSTRUCTIONS
+       MOV  TEMP4,LINK        AND RECONSTRUCT LINK
+       B    @BKLINK
+*
+*== THIS IS THE DSR LINK UTILITY.  CODE=14    ==============
+*
+DSR    LI   TEMP0,>0420       CONSTRUCT THE BLWP INSTRUCTION
+       LI   TEMP1,DSRLNK      TO THE DSRLNK UTILITY
+       MOV  *SP+,TEMP2        THIS DATUM SELECTS DSR OR SUBROUTINE
+       LI   TEMP3,>045B       CONSTRUCT THE B *LINK INSTRUCTION
+       MOV  LINK,TEMP4        SAVE LINK ADDRESS
+       BL   @2*TEMP0+MAINWS   EXECUTE THE ABOVE INSTRUCTIONS
+       MOV  TEMP4,LINK        AND RECONSTRUCT LINK
+       B    @BKLINK
+*
+*== THIS IS THE SCREEN CLEARING UTILITY.  CODE=16 ==========
+*
+CLS    MOV  @$SSTRT(U),TEMP2     BEGINNING OF SCREEN IN VDP
+       MOV  @$SEND(U),TEMP1      END OF SCREEN IN VDP
+       S    TEMP2,TEMP1       SCREEN SIZE
+       LI   TEMP0,>2000       BLANK CHARACTER
+       MOV  LINK,TEMP7
+       BL   @FILL1
+       MOV  TEMP7,LINK
+       B    @BKLINK
+*
+*== THIS IS THE DISK FORMATTER.  CODE=18   =================
+*
+FMT    MOV  @$DKBUF(U),TEMP0 VDP BUFFER START ADDRESS (3300 BYTES)
+       MOV  TEMP0,@FAC+4
+       MOV  *SP+,TEMP0
+       SLA  TEMP0,8      DRIVE # TO LEFT BYTE
+       AI   TEMP0,40     40 TRACKS
+       MOV  TEMP0,@FAC+2
+       MOV  @$PABS(U),TEMP0 SETUP SUBR NAME (>11)
+       MOV  TEMP0,@SUBPTR
+       LI   TEMP1,DFMT
+       LI   TEMP2,2
+       BLWP @VMBW
+       BLWP @DSRLNK
+       DATA >A
+       B    @BKLINK
+DFMT   DATA >0111        USED BY VMBW ABOVE
+*
+*== THIS IS THE VDP FILL ROUTINE.  CODE=20
+*
+FILL   MOV  *SP+,TEMP0   FILL CHARACTER
+       SWPB TEMP0        TO LEFT BYTE
+       MOV  *SP+,TEMP1   FILL COUNT
+       MOV  *SP+,TEMP2   ADDRESS TO START VDP FILL
+       MOV  LINK,TEMP7
+       BL   @FILL1
+       MOV  TEMP7,LINK
+       B    @BKLINK
+*===========================================================
+FILL1  ORI  TEMP2,>4000  SET BIT FOR VDP WRITE
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA LS BYTE FIRST
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA THEN MS BYTE
+       NOP               KILL TIME
+FLOOP  MOVB TEMP0,@VDPWD WRITE A BYTE
+       DEC  TEMP1
+       JNE  FLOOP        NOT DONE, FILL ANOTHER
+       B    *LINK
+*===========================================================
+*
+*== VDP BYTE 'AND' 'OR' 'XOR' ROUTINES.  CODE=22,24,26   ===
+*
+AOX    MOV  *SP+,TEMP2   VDP ADDRESS
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA LS BYTE FIRST
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA THEN MS BYTE
+       NOP               KILL TIME
+       MOVB @VDPRD,TEMP3 READ BYTE
+       MOV  *SP+,TEMP0   GET DATA TO OPERATE WITH
+       SWPB TEMP0        TO LEFT BYTE
+*** NOW DO REQUESTED OPERATION *****************
+       CI   TEMP1,24
+       JEQ  DOOR
+       JGT  DOXOR
+       INV  TEMP3        THESE TWO INSTRUCTIONS
+       SZC  TEMP3,TEMP0  PERFORM AN 'AND'
+       JMP  FINAOX
+DOOR   SOC  TEMP3,TEMP0  PERFORM OR
+       JMP  FINAOX
+DOXOR  XOR  TEMP3,TEMP0  PERFORM XOR
+FINAOX LI   TEMP1,1
+       MOV  LINK,TEMP7
+       BL   @FILL1
+       MOV  TEMP7,LINK
+       B    @BKLINK
+*
+*===========================================================
+*
+*== KEY ROUTINE  CODE= -2  =================================
+*
+KY     MOV  @$ALTI(U),TEMP0
+       JEQ  KEY0
+       CLR  TEMP7
+       MOVB TEMP7,@KYSTAT
+       INC  TEMP0
+       BLWP @VSBR
+       ANDI TEMP1,>1F00
+       BLWP @VSBW
+       MOV  TEMP0,TEMP1
+       AI   TEMP1,8
+       MOV  TEMP1,@SUBPTR
+       BLWP @DSRLNK
+       DATA >8
+       DECT TEMP0
+       BLWP @VSBR
+       SRL  TEMP1,8
+       MOV  TEMP1,TEMP0
+       B    @BKLINK
+KEY0   MOV  @KEYCNT,TEMP7
+       INC  TEMP7
+       JNE  KEY1
+       MOV  @CURPO$(U),TEMP0
+       BLWP @VSBR             READ CHARACTER AT CURSOR POSITION
+       MOVB TEMP1,@CURCHR     AND SAVE IT
+       LI   TEMP1,>1E00       PLACE CURSOR CHARACTER ON SCREEN
+       BLWP @VSBW
+*
+KEY1   LI   TEMP4,>2000       MASK TO CHECK STATUS
+       BLWP @KSCAN
+       MOVB @KYSTAT,TEMP0
+       COC  TEMP4,TEMP0
+       JEQ  KEY2              JMP IF KEY WAS PRESSED
+*
+       CI   TEMP7,100         NO KEY PRESSED
+       JNE  KEY3
+       MOVB @CURCHR,TEMP1
+       JMP  KEY5
+*
+KEY3   CI   TEMP7,200
+       JNE  KEY4
+       CLR  TEMP7
+       LI   TEMP1,>1E00       CURSOR CHAR
+KEY5   MOV  @CURPO$(U),TEMP0
+       BLWP @VSBW
+KEY4   MOV  TEMP7,@KEYCNT
+       MOV  @INTACT,TEMP7
+       JNE  KEY6
+       LIMI 2
+KEY6   DECT IP                THIS WILL RE-EXECUTE KEY
+       B    *NEXT
+*KE     DATA KEY,SEMIS
+*
+*
+KEY2   SETO @KEYCNT           KEY WAS PRESSED
+       MOV  @CURPO$(U),TEMP0  RESTORE CHARACTER AT CURSOR LOCATION
+       MOVB @CURCHR,TEMP1
+       BLWP @VSBW
+       MOVB @KYCHAR,TEMP0     PUT CHAR IN RIGHT HALF OF TEMP0
+       SRL  TEMP0,8
+       B    @BKLINK
+*
+*== EMIT ROUTINE  CODE= -4  ================================
+*
+EMT    MOV  TEMP2,TEMP1
+       MOV  @$ALTO(U),TEMP0
+       JEQ  EMIT0
+       CLR  TEMP7             ALTOUT ACTIVE
+       MOVB TEMP7,@KYSTAT
+       DEC  TEMP0
+       SWPB TEMP1
+       BLWP @VSBW
+       INCT TEMP0
+       BLWP @VSBR
+       ANDI TEMP1,>1F00
+       BLWP @VSBW
+       AI   TEMP0,8
+       MOV  TEMP0,@SUBPTR
+       BLWP @DSRLNK
+       DATA >8
+       B    @BKLINK
+*
+EMIT0  CI   TEMP1,7      IS IT A BELL?
+       JNE  NOTBEL
+       CLR  TEMP2
+       MOVB TEMP2,@KYSTAT
+       MOVB @GRMSAV,@GRMWA    RESTORE GROM ADDRESS
+       NOP
+       MOVB @GRMSAV+1,@GRMWA
+       BLWP @GPLLNK
+       DATA >0036        EMIT ERROR TONE
+       JMP  EMEXIT
+*
+NOTBEL CI   TEMP1,8      IS IT A BACKSPACE?
+       JNE  NOTBS
+       LI   TEMP1,>2000
+       MOV  @CURPO$(U),TEMP0
+       BLWP @VSBW
+       JGT  DECCUR
+       JMP  EMEXIT
+DECCUR DEC  @CURPO$(U)
+       JMP  EMEXIT
+*
+NOTBS  CI   TEMP1,>A     IS IT A LINE FEED?
+       JNE  NOTLF
+       MOV  @$SEND(U),TEMP7
+       S    @$SWDTH(U),TEMP7
+       C    @CURPO$(U),TEMP7
+       JHE  SCRLL
+       A    @$SWDTH(U),@CURPO$(U)
+       JMP  EMEXIT
+SCRLL  MOV  LINK,TEMP7
+       BL   @SCROLL
+       MOV  TEMP7,LINK
+       JMP  EMEXIT
+*
+*** SCROLLING ROUTINE
+*
+SCROLL MOV  @$SSTRT(U),TEMP0     VDP ADDR
+       LI   TEMP1,LINBUF      BUFFER
+       MOV  @$SWDTH(U),TEMP2     COUNT
+       A    TEMP2,TEMP0       START AT LINE 2
+SCROL1 BLWP @VMBR
+       S    TEMP2,TEMP0       ONE LINE BACK TO WRITE
+       BLWP @VMBW
+       A    TEMP2,TEMP0       TWO LINES AHEAD FOR NEXT READ
+       A    TEMP2,TEMP0
+       C    TEMP0,@$SEND(U)      END OF SCREEN?
+       JL   SCROL1
+       MOV  TEMP2,TEMP1       BLANK BOTTOM ROW OF SCREEN
+       LI   TEMP0,>2000       BLANK
+       S    @$SEND(U),TEMP2
+       NEG  TEMP2             NOW CONTAINS ADDRESS OF START OF LAST LINE
+       MOV  LINK,TEMP6
+       BL   @FILL1            WRITE THE BLANKS
+       B    *TEMP6
+*
+NOTLF  CI   TEMP1,>D     IS IT A CARRIAGE RETURN?
+       JNE  NOTCR
+       CLR  TEMP0
+       MOV  @CURPO$(U),TEMP1
+       MOV  TEMP1,TEMP3
+       S    @$SSTRT(U),TEMP1  ADJUSTED FOR SCREEN NOT AT 0
+       MOV  @$SWDTH(U),TEMP2
+       DIV  TEMP2,TEMP0
+       S    TEMP1,TEMP3
+       MOV  TEMP3,@CURPO$(U)
+       JMP  EMEXIT
+*
+NOTCR  SWPB TEMP1        ASSUME IT IS A PRINTABLE CHARACTER
+       MOV  @CURPO$(U),TEMP0
+       BLWP @VSBW
+       MOV  @$SEND(U),TEMP2
+       DEC  TEMP2
+       C    TEMP0,TEMP2
+       JNE  NOTCR1
+       MOV  @$SEND(U),TEMP0
+       S    @$SWDTH(U),TEMP0 WAS LAST CHAR ON SCREEN. SCROLL
+       MOV  TEMP0,@CURPO$(U)
+       JMP  SCRLL
+NOTCR1 INC  TEMP0        NO SCROLL NECESSARY
+       MOV  TEMP0,@CURPO$(U)
+*
+EMEXIT B    @BKLINK
+*
+*== CRLF ROUTINE  CODE= -6  ================================
+*
+CLF    MOV  LINK,TEMP5
+       LI   TEMP2,>000D
+       BL   @EMT
+       LI   TEMP2,>000A
+       LIMI 0            PREVIOUS CALL TO EMT ALTERED INT MASK
+       BL   @EMT
+       MOV  TEMP5,LINK
+       B    @BKLINK
+*
+*== ?TERMINAL ROUTINE CODE= -8  ============================
+*
+QTM    BLWP @KSCAN
+       MOVB @KYCHAR,TEMP0
+       SRL  TEMP0,8
+       CI   TEMP0,>2
+       JEQ  QTERM1
+       CLR  TEMP0
+QTERM1 B    @BKLINK
+*
+*== ?KEY ROUTINE CODE= -10  ================================
+*
+QKY    BLWP @KSCAN
+       MOVB @KYCHAR,TEMP0
+       SRL  TEMP0,8
+       CI   TEMP0,>00FF
+       JNE  QKEY1
+       CLR  TEMP0
+QKEY1  B    @BKLINK
+*
+*== GOTOXY ROUTINE CODE= -12  ==============================
+*
+GXY    MPY  @$SWDTH(U),TEMP3
+       A    TEMP2,TEMP4       POSITION WITHIN SCREEN
+       A    @$SSTRT(U),TEMP4     ADD VDP OFFSET TO SCREEN TOP
+       MOV  TEMP4,@CURPO$(U)
+       B    @BKLINK
+*
+*** ENTRY POINT FOR DISK HANDLING ROUTINES
+*
+DSK    MOV  TEMP1,TEMP7  SAVE CODE OF DISK ROUTINE
+       MOV  @$PABS(U),TEMP0
+       LI   TEMP1,>0100  SET UP VDP FOR DISK DSR
+       BLWP @VSBW        LEVEL ONE R/W ACCESS
+       INC  TEMP0
+       LI   TEMP1,>1000
+       BLWP @VSBW
+       MOV  TEMP4,TEMP1  ADDRESS TO TEMP1
+       CI   TEMP7,-14
+       JNE  NOTWD
+*
+*** DISK WRITE ROUTINE  CODE=-14
+*
+       C    TEMP2,@$DKFLO(U)  TEST DISK FENCES
+       JHE  DKWT1
+DKWT0  LI   TEMP0,>B
+       JMP  DKEXIT
+DKWT1  C    TEMP2,@$DKFHI(U)
+       JHE  DKWT0
+       MOV  @$DKBUF(U),TEMP0 VDP BUFFER
+       MOV  TEMP2,TEMP5  SAVE BLOCK #
+       MOV  TEMP3,TEMP2  BYTES/BLOCK
+       BLWP @VMBW
+       CLR  TEMP4
+       DIV  @$DKSIZ(U),TEMP4  BLOCK # IN TEMP5
+       INC  TEMP4
+       SWPB TEMP4
+       MOV  TEMP4,@FAC+2
+       SLA  TEMP5,2      CONV BLOCK # TO SECT #
+       MOV  TEMP5,@FAC+6
+       LI   TEMP6,4      SET COUNTER
+       MOV  @$DKBUF(U),@FAC+4
+WTLOOP MOV  @$PABS(U),@SUBPTR
+       BLWP @DSRLNK
+       DATA >A
+       MOVB @DSKERR,TEMP7
+       JNE  DKERR
+       DEC  TEMP6        CHECK LOOP COUNT
+       JEQ  DSKDON
+       MOV  @FAC,@FAC+6
+       INC  @FAC+6
+       LI   TEMP0,256
+       A    TEMP0,@FAC+4
+       JMP  WTLOOP
+DKERR  LI   TEMP0,6
+       JMP  DKEXIT
+DSKDON CLR  TEMP0
+*
+DKEXIT B    @BKLINK
+*
+*
+NOTWD  CI   TEMP7,-16
+       JNE  NOTRD
+*
+*** DISK READ ROUTINES  CODE=-16
+*
+       MOV  TEMP2,TEMP5  SAVE BLK#
+       CLR  TEMP4
+       DIV  @$DKSIZ(U),TEMP4  BLOCK # IN TEMP5
+       INC  TEMP4
+       SWPB TEMP4
+       INC  TEMP4        SET BIT FOR READ
+       MOV  TEMP4,@FAC+2
+       SLA  TEMP5,2
+       MOV  TEMP5,@FAC+6
+       MOV  @$PABS(U),TEMP4
+       LI   TEMP6,4      INIT COUNTER
+       MOV  @$DKBUF(U),@FAC+4
+RDLOOP MOV  TEMP4,@SUBPTR
+       BLWP @DSRLNK
+       DATA >A
+       MOVB @DSKERR,TEMP7
+       JNE  DKERR
+       DEC  TEMP6
+       JEQ  RDDONE
+       MOV  @FAC,@FAC+6
+       INC  @FAC+6
+       LI   TEMP0,256
+       A    TEMP0,@FAC+4
+       JMP  RDLOOP
+RDDONE MOV  @$DKBUF(U),TEMP0 VDP BUFFER
+       MOV  TEMP3,TEMP2  #BYTES/BLOCK
+       BLWP @VMBR
+       JMP  DSKDON
+*
+*
+NOTRD  EQU  $
+*
+*** DRIVE SELECTION ROUTINE   CODE =-18
+*
+       CLR  TEMP0
+DRV1   DEC  TEMP2
+       JLT  DRV2
+       A    @$DKSIZ(U),TEMP0
+       JMP  DRV1
+DRV2   B    @BKLINK
+*
+*===========================================================
+*
+UBASE0 BSS  6             BASE OF USER VARIABLES
+       DATA UBASE0        06 USER UCONS
+       DATA SPBASE        08 USER S0
+       DATA RBASE         0A USER R0 { R0$
+       DATA $UVAR         0C USER U0
+       DATA SPBASE        0E USER TIB
+       DATA 31            10 USER WIDTH
+       DATA DPBASE        12 USER DP
+       DATA $SYS$         14 USER SYS$
+       DATA 0             16 USER CURPOS
+       DATA INT1          18 USER INTLNK
+       DATA 1             1A USER WARNING
+       DATA 64            1C USER C/L$ { CL$
+       DATA $BUFF         1E USER FIRST$
+       DATA $LO           20 USER LIMIT$
+       DATA 1024          22 USER B/BUF$ { BBUF$
+       DATA 1             24 USER B/SCR$ { BSCR$
+       DATA 1             26 USER DISK_LO  (LOW DISK FENCE)
+       DATA 90            28 USER DISK_HI  (HIGH DISK FENCE)
+       DATA 90            2A USER DISK_SIZE (IN SCREENS)
+       DATA >1000         2C USER DISK_BUF  (BUFFER LOC IN VDP. SIZE=1K)  1K)
+       DATA >460          2E USER PABS  (AREA FOR PABS ETC.)
+       DATA 40            30 USER SCRN_WIDTH
+       DATA 0             32 USER SCRN_START
+       DATA 960           34 USER SCRN_END
+       DATA INT1          36 USER ISR
+       DATA 0             38 USER ALTIN
+       DATA 0             3A USER ALTOUT
+*
+$UVAR  BSS  >80           USER VARIABLE AREA
+*
+       COPY "DSK2.UTILROM"
+       COPY "DSK2.UTILRAM"
+*===========================================================
+LINBUF BSS  40           BUFFER FOR SCROLLING
+KEYCNT DATA -1           USED IN CURSOR FLASH LOGIC
+CURCHR BSS  2            CHAR AT CURSOR POSITION
+GRMSAV BSS  2            SAVE GROM ADDRESS DURING DSRLNK
+INTACT DATA 0            NON-ZERO DURING INTERRUPT SERVICE
+*
+*===========================================================
+*
+       END

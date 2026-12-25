@@ -1,0 +1,129 @@
+# Nuts & Bolts · Volume 2
+
+**108 merge files** · 743 numbered lines · [Read the manual](manual.txt) · [Instructions and release history](../README.md)
+
+[Jim Peterson’s Tigercub collection](https://ftp.whtech.com/emulators/pc99/tigercub/contents.txt) includes routines by several contributors. Keep the credits in the original files and manuals.
+
+## Original files
+
+- [Lima 1156A](https://ftp.whtech.com/user%20groups/Lima/library/1156A.DSK) · [Lima 1156B](https://ftp.whtech.com/user%20groups/Lima/library/1156B.DSK)
+- Companion program · [CAT.XB](CAT.XB)
+- Original manual records · [DOCS1](docs/DOCS1.tfi) · [DOCS2](docs/DOCS2.tfi) · [DOCS3](docs/DOCS3.tfi) · [DOCS4](docs/DOCS4.tfi) · [DOCS5](docs/DOCS5.tfi)
+
+The text copy omits the editor control records. The original TIFILES copies retain them. The table shows the line numbers each file can replace in your program. Some files contain several subprograms or supporting statements.
+
+| TI file | Lines | SUB names |
+|---|---|---|
+| [ACCEPTDUMP](merge/ACCEPTDUMP.tfi) | 20770–20773 | ACCEPTDUMP |
+| [ALPHACHECK](merge/ALPHACHECK.tfi) | 20973–20978 | ALPHACHECK |
+| [AMOUNT](merge/AMOUNT.tfi) | 20775–20776 | AMOUNT |
+| [ARCSIN](merge/ARCSIN.tfi) | 20806–20807 | ARCSIN |
+| [BACKGROUND](merge/BACKGROUND.tfi) | 21322–21330 | BACKGROUND |
+| [BACKWARD](merge/BACKWARD.tfi) | 20830–20836 | BACKWARD |
+| [BIGBANNER](merge/BIGBANNER.tfi) | 21485–21551 | BIGBANNER |
+| [BIGLETTER](merge/BIGLETTER.tfi) | 20874–20882 | BIGLETTER |
+| [BIGSPRITER](merge/BIGSPRITER.tfi) | 21552–21559 | BIGSPRITER |
+| [BIGTITLER](merge/BIGTITLER.tfi) | 21560–21561 | BIGTITLER |
+| [BINMATH](merge/BINMATH.tfi) | 21025–21033 | BINMATH |
+| [BIN_DEC](merge/BIN_DEC.tfi) | 21017–21018 | BIN_DEC |
+| [BIN_HEX](merge/BIN_HEX.tfi) | 21645–21648 | BIN_HEX |
+| [BLINK](merge/BLINK.tfi) | 20710–20712 | BLINK |
+| [BOX](merge/BOX.tfi) | 20866–20871 | BOX |
+| [CENTER](merge/CENTER.tfi) | 21120–21120 | CENTER |
+| [CENTERING](merge/CENTERING.tfi) | 21123–21123 | CENTERING |
+| [CHARKEEP](merge/CHARKEEP.tfi) | 20890–20896 | CHARKEEP |
+| [COLORGRAPH](merge/COLORGRAPH.tfi) | 21357–21366 | COLORGRAPH |
+| [COMPARE](merge/COMPARE.tfi) | 20990–20992 | COMPARE |
+| [CONVERTER](merge/CONVERTER.tfi) | 21400–21402 | CONVERTER |
+| [CURTAIN3](merge/CURTAIN3.tfi) | 21565–21574 | CURTAIN3 |
+| [DATAWRITER](merge/DATAWRITER.tfi) | 21578–21586 | DATAWRITER |
+| [DCHAR](merge/DCHAR.tfi) | 20950–20950 | DCHAR |
+| [DECFRACT](merge/DECFRACT.tfi) | 20970–20972 | DECFRACT |
+| [DEC_BIN](merge/DEC_BIN.tfi) | 21020–21022 | DEC_BIN |
+| [DEC_HEX](merge/DEC_HEX.tfi) | 21039–21041 | DEC_HEX |
+| [DISKCAT](merge/DISKCAT.tfi) | 21140–21148 | DISKCAT |
+| [DRAWLINE](merge/DRAWLINE.tfi) | 20963–20966 | DRAWLINE |
+| [EDITOR](merge/EDITOR.tfi) | 21600–21607 | EDITOR |
+| [EFFECT](merge/EFFECT.tfi) | 21270–21281 | EFFECT |
+| [ENTER](merge/ENTER.tfi) | 21591–21594 | ENTER |
+| [ERRORSHOW](merge/ERRORSHOW.tfi) | 20980–20982 | ERRORSHOW |
+| [ERRORTRAP](merge/ERRORTRAP.tfi) | 21315–21319 | ERRORTRAP |
+| [EXPLODE](merge/EXPLODE.tfi) | 20995–20999 | EXPLODE |
+| [EXTRACTOR](merge/EXTRACTOR.tfi) | 1–6 | — |
+| [FACTOR](merge/FACTOR.tfi) | 21209–21214 | FACTOR |
+| [FLIPFLOP](merge/FLIPFLOP.tfi) | 21294–21302 | FLIPFLOP |
+| [FORMAT](merge/FORMAT.tfi) | 20738–20745 | FORMAT |
+| [GOSUB](merge/GOSUB.tfi) | 32762–32767 | GOSUB |
+| [GOTO](merge/GOTO.tfi) | 32764–32767 | GOTO |
+| [GRAFPRINT](merge/GRAFPRINT.tfi) | 20732–20735 | GRAFPRINT |
+| [GRAPH](merge/GRAPH.tfi) | 21383–21398 | GRAPH |
+| [GREEK](merge/GREEK.tfi) | 21001–21006 | GREEK |
+| [HEAVYCHAR](merge/HEAVYCHAR.tfi) | 21008–21015 | HEAVYCHAR |
+| [HEXMATH](merge/HEXMATH.tfi) | 21045–21054 | HEXMATH |
+| [HEX_BIN](merge/HEX_BIN.tfi) | 21651–21653 | HEX_BIN |
+| [HEX_DEC](merge/HEX_DEC.tfi) | 21035–21036 | HEX_DEC |
+| [HIGHCHAR](merge/HIGHCHAR.tfi) | 21016–21016 | HIGHCHAR |
+| [INDEXSORT](merge/INDEXSORT.tfi) | 21475–21480 | INDEXSORT |
+| [INDEXSORTN](merge/INDEXSORTN.tfi) | 21483–21488 | INDEXSORTN |
+| [INITCHECK](merge/INITCHECK.tfi) | 21073–21074 | INITCHECK |
+| [JOYSPEED](merge/JOYSPEED.tfi) | 21110–21111 | JOYSPEED |
+| [JOYSPRITE](merge/JOYSPRITE.tfi) | 21108–21108 | JOYSPRITE |
+| [KEEPSHOW](merge/KEEPSHOW.tfi) | 21656–21660 | KEEPSHOW |
+| [KEYSEARCH](merge/KEYSEARCH.tfi) | 20985–20987 | KEYSEARCH |
+| [LCHAR](merge/LCHAR.tfi) | 20952–20952 | LCHAR |
+| [LEFTRIGHT](merge/LEFTRIGHT.tfi) | 20840–20843 | LEFTRIGHT |
+| [LINESAVER](merge/LINESAVER.tfi) | 20825–20829 | LINESAVER |
+| [LINETEXT](merge/LINETEXT.tfi) | 21134–21136 | LINETEXT |
+| [LONGACCEPT](merge/LONGACCEPT.tfi) | 20746–20753 | LONGACCEPT |
+| [MAGCHAR](merge/MAGCHAR.tfi) | 21487–21545 | — |
+| [MANYBARS](merge/MANYBARS.tfi) | 20725–20729 | MANYBARS |
+| [MENU](merge/MENU.tfi) | 21256–21257 | MENU |
+| [MOON](merge/MOON.tfi) | 21125–21131 | MOON |
+| [MOUSE](merge/MOUSE.tfi) | 21283–21291 | MOUSE |
+| [NUMTH](merge/NUMTH.tfi) | 20755–20764 | NUMTH |
+| [PLURAL](merge/PLURAL.tfi) | 21369–21380 | PLURAL |
+| [QUICKCOLOR](merge/QUICKCOLOR.tfi) | 21093–21100 | QUICKCOLOR |
+| [READFILE](merge/READFILE.tfi) | 21156–21180 | READFILE |
+| [READSTRING](merge/READSTRING.tfi) | 21625–21627 | READSTRING |
+| [REPLACE](merge/REPLACE.tfi) | 20917–20919 | REPLACE |
+| [RESET](merge/RESET.tfi) | 21077–21079 | RESET |
+| [RESETLOAD](merge/RESETLOAD.tfi) | 21080–21081 | RESETLOAD |
+| [RESTORE](merge/RESTORE.tfi) | 32762–32767 | RESTORE |
+| [RIGHTLEFT](merge/RIGHTLEFT.tfi) | 20845–20848 | RIGHTLEFT |
+| [SAY_NUM](merge/SAY_NUM.tfi) | 21187–21206 | SAY_NUM |
+| [SCREENSAVE](merge/SCREENSAVE.tfi) | 21221–21253 | SCREENSAVE |
+| [SCRIPT](merge/SCRIPT.tfi) | 21333–21343 | SCRIPT |
+| [SCRIPT2](merge/SCRIPT2.tfi) | 21346–21354 | SCRIPT2 |
+| [SCROLLDOWN](merge/SCROLLDOWN.tfi) | 21406–21414 | SCROLLDOWN |
+| [SIDEWAYS](merge/SIDEWAYS.tfi) | 21631–21641 | SIDEWAYS |
+| [SMALLNUM](merge/SMALLNUM.tfi) | 21151–21153 | SMALLNUM |
+| [SOUNDS](merge/SOUNDS.tfi) | 21260–21266 | SOUNDS |
+| [STACKGRAPH](merge/STACKGRAPH.tfi) | 20715–20721 | STACKGRAPH |
+| [STACKSIZE](merge/STACKSIZE.tfi) | 21105–21106 | STACKSIZE |
+| [STENCIL](merge/STENCIL.tfi) | 20942–20946 | STENCIL |
+| [STRINGEDIT](merge/STRINGEDIT.tfi) | 20780–20786 | STRINGEDIT |
+| [STRINGSAVE](merge/STRINGSAVE.tfi) | 21610–21619 | STRINGSAVE |
+| [STRINGSORT](merge/STRINGSORT.tfi) | 20850–20861 | STRINGSORT |
+| [SWAPNUMBER](merge/SWAPNUMBER.tfi) | 20818–20822 | SWAPNUMBER |
+| [SWAPSORT](merge/SWAPSORT.tfi) | 20810–20814 | SWAPSORT |
+| [TALLCHAR](merge/TALLCHAR.tfi) | 20934–20939 | TALLCHAR |
+| [TALLPRINT](merge/TALLPRINT.tfi) | 21686–21700 | TALLPRINT |
+| [TALLTHIN](merge/TALLTHIN.tfi) | 20929–20931 | TALLTHIN |
+| [TELETYPE](merge/TELETYPE.tfi) | 21217–21218 | TELETYPE |
+| [TITLER](merge/TITLER.tfi) | 20922–20926 | TITLER |
+| [TRACEPRINT](merge/TRACEPRINT.tfi) | 21305–21308 | TRACEPRINT |
+| [TRIGRAPH](merge/TRIGRAPH.tfi) | 21085–21091 | TRIGRAPH |
+| [TWODIMSORT](merge/TWODIMSORT.tfi) | 20755–20768 | TWODIMSORT |
+| [TWOSPRITE](merge/TWOSPRITE.tfi) | 21114–21117 | TWOSPRITE |
+| [TWOWAYSORT](merge/TWOWAYSORT.tfi) | 21461–21472 | TWOWAYSORT |
+| [UNDERLINE](merge/UNDERLINE.tfi) | 20915–20915 | UNDERLINE |
+| [VERTPRINT](merge/VERTPRINT.tfi) | 20910–20912 | VERTPRINT |
+| [WAVYTEXT](merge/WAVYTEXT.tfi) | 20903–20908 | WAVYTEXT |
+| [WIDECHAR](merge/WIDECHAR.tfi) | 20955–20961 | WIDECHAR |
+| [WIDEPRINT](merge/WIDEPRINT.tfi) | 21663–21679 | WIDEPRINT |
+| [ZOOP](merge/ZOOP.tfi) | 20897–20900 | ZOOP |
+
+## Source image checksums
+
+- 1156A · `2849fad4603d92d04da1e78ec94b078eaede874cbed32276511ba174ba5c6e81`
+- 1156B · `e8ef56f6041cbb620fc598e897ba36c05388f0c7112a8e6af180b8b91c50f055`

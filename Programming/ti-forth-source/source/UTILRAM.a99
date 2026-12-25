@@ -1,0 +1,17 @@
+SVGPRT DATA 0            Save GPL return address
+SAVCRU DATA 0            CRU address of peripheral
+SAVENT DATA 0            Entry address of DSR
+SAVLEN DATA 0            Save device name length
+SAVPAB DATA 0            Ptr into device name in PAB
+SAVVER DATA 0            Version number of DSR
+NAMBUF DATA 0,0,0,0
+*
+*** General utility workspace registers (Overlaps next WS)
+UTILWS DATA 0,0
+       BYTE 0
+R2LB   BYTE 0
+*
+*** DSR link routine workspace registers (Overlaps prev. WS)
+DLNKWS DATA 0,0,0,0,0
+TYPE   DATA 0,0,0,0,0,0,0,0,0,0,0
+*

@@ -1,0 +1,279 @@
+C100   DATA 100
+H20    EVEN
+H2000  DATA >2000
+DECMAL TEXT '.'
+HAA    BYTE >AA
+       EVEN
+*
+* Utility Vectors
+*
+GPLLNK DATA UTILWS,GLENTR     Link to GROM routines
+XMLLNK DATA UTILWS,XMLENT     Link to ROM routines
+KSCAN  DATA UTILWS,KSENTR     Keyboard scan
+VSBW   DATA UTILWS,VSBWEN     VDP single byte write
+VMBW   DATA UTILWS,VMBWEN     VDP multiple byte write
+VSBR   DATA UTILWS,VSBREN     VDP single byte read
+VMBR   DATA UTILWS,VMBREN     VDP multiple byte read
+VWTR   DATA UTILWS,VWTREN     VDP write to register
+DSRLNK DATA DLNKWS,DLENTR     Link to device service routine
+*
+*===========================================================
+ENTLNK MOV  R11,@SVGPRT  Save return to GPL interpreter
+       MOVB @GRMRA,R1    Save GROM address of XML to
+       SWPB R1           this routine.
+       MOVB @GRMRA,R1
+       SWPB R1
+       AI   R1,-3
+       MOV  R1,@GRMSAV
+       LI   R1,RTFGPL    Change XML vectors
+       MOV  R1,@>2000    for Extended BASIC
+       MOV  R1,@>2002    for Editor/Assembler
+       B    @FORTH       Go to FORTH
+*
+*==========================================================
+*      LINK TO SYSTEM XML UTILITIES
+*
+XMLENT MOV  *R14+,@GPLWS+2    Get argument
+       LWPI GPLWS             Select GPL workspace
+       MOV  R11,@UTILWS+22    Save GPL return address
+       MOV  R1,R2             Make a copy of argument
+       CI   R1,>8000          Direct address in ALC?
+       JH   XML30             We have the address
+       SRL  R1,12
+       SLA  R1,1
+       SLA  R2,4
+       SRL  R2,11
+       A    @XMLTAB(R1),R2
+       MOV  *R2,R2
+XML30  BL   *R2
+       LWPI UTILWS            GET BACK TO RIGHT WS
+       MOV  R11,@GPLWS+22     Restore GPL return address
+       RTWP
+*
+*===========================================================
+*** Link to GPL utilities
+*
+GLENTR MOVB @SUBSTK,R2        Fetch GPL subroutine stack ptr
+       SRL  R2,8              Make it an index
+       AI   R2,PAD
+       INCT R2
+       MOV  @GRMSAV,R1        Push XML address for return
+       MOVB R1,*R2
+       SWPB R1
+       MOVB R1,@1(R2)
+       SWPB R2                Adjust stack pointer
+       MOVB R2,@SUBSTK
+       MOVB *R14+,@GRMWA      Set up address to call
+       MOVB *R14+,@GRMWA      and second byte, adjusting return
+       LWPI GPLWS
+       MOV  @SVGPRT,R11
+       RT                     Return to GPL
+*
+*** Return to assembly language from GPL
+*
+RTFGPL LWPI UTILWS       Select utility workspace
+       RTWP              Return to calling AL routine
+*
+*==============================================================
+*      KEYBOARD SCAN
+*
+KSENTR LWPI GPLWS
+       MOV  R11,@UTILWS+22   Save GPL return address
+       BL   @SCNKEY
+       LWPI UTILWS
+       MOV  R11,@GPLWS+22    Restore GPL return address
+       RTWP
+*
+*==============================================================
+*      VDP UTILITIES
+*
+** VDP single byte write
+*
+VSBWEN BL   @WVDPWA          Write out address
+       MOVB @2(R13),@VDPWD   Write data
+       RTWP                  Return to calling program
+*
+** VDP multiple byte write
+*
+VMBWEN BL   @WVDPWA          Write out address
+VWTMOR MOVB *R1+,@VDPWD      Write a byte
+       DEC  R2               Decrement byte count
+       JNE  VWTMOR           More to write?
+       RTWP                  Return to calling Program
+*
+** VDP single byte read
+*
+VSBREN BL   @WVDPRA          Write out address
+       MOVB @VDPRD,@2(R13)   Read data
+       RTWP                  Return to calling program
+*
+** VDP multiple byte read
+*
+VMBREN BL   @WVDPRA          Write out address
+VRDMOR MOVB @VDPRD,*R1+      Read a byte
+       DEC  R2               Decrement byte count
+       JNE  VRDMOR           More to read?
+       RTWP                  Return to calling program
+*
+** VDP write to register
+*
+VWTREN MOV  *R13,R1          Get register number and value
+       MOVB @1(R13),@VDPWA   Write out value
+       ORI  R1,>8000         Set for register write
+       MOVB R1,@VDPWA        Write out register number
+       RTWP                  Return to calling program
+*
+** Set up to write to VDP
+*
+WVDPWA LI   R1,>4000
+       JMP  WVDPAD
+*
+** Set up to read VDP
+*
+WVDPRA CLR  R1
+*
+** Write VDP address
+*
+WVDPAD MOV  *R13,R2          Get VDP address
+       MOVB @R2LB,@VDPWA     Write low byte of address
+       SOC  R1,R2            Properly adjust VDP write bit
+       MOVB R2,@VDPWA        Write high byte of address
+       MOV  @2(R13),R1       Get CPU RAM address
+       MOV  @4(R13),R2       Get byte count
+       RT                    Return to calling routine
+*
+*===========================================================
+*      CIF - Convert integer to floating                   *
+*
+CIF    LI   R4,FAC            Will convert into the FAC
+       MOV  *R4,R0            Get integer into register
+       MOV  R4,R6             Copy ptr to FAC to clear it
+       CLR  *R6+              Clear FAC,FAC+1
+       CLR  *R6+              IN CASE HAD A STRING IN FAC
+       MOV  R0,R5             IS INTEGER EQUAL TO ZERO?
+       JEQ  CIFRT             YES - ZERO RESULT AND RETURN
+       ABS  R0                GET ABS VALUE OF ARG
+       LI   R3,>40            GET EXPONENT BIAS
+       CLR  *R6+              CLEAR WORDS IN RESULT THAT
+       CLR  *R6                 MIGHT NOT GET A VALUE
+       CI   R0,100            IS INTEGER < 100?
+       JL   CIF02             YES-JUST PUT IN 1ST FRACTION
+*                                PART
+       CI   R0,10000          NO-IS ARG < 100,2?
+       JL   CIF01             YES-JUST 1 DIVISION NECESSARY
+*                             NO - 2 DIVISIONS ARE NECESSARY
+       INC  R3                ADD 1 TO EXPONENT FOR 1ST DIV
+       MOV  R0,R1             PUT # IN LOW ORDER WORD FOR
+*                               THE DIVIDE
+       CLR  R0                CLEAR HIGH ORDER WORD FOR THE
+*                                DIVIDE
+       DIV  @C100,R0          DIVIDE BY THE RADIX
+       MOVB @R1LB,@3(R4)      MOVE THE RADIX DIGIT IN
+CIF01
+       INC  R3                ADD 1 TO EXPONENT FOR DIVIDE
+       MOV  R0,R1             PUT IN LOW ORDER FOR DIVIDE
+       CLR  R0                CLEAR HIGH ORDER FOR DIVIDE
+       DIV  @C100,R0          DIVIDE BY THE RADIX
+       MOVB @R1LB,@2(R4)      PUT NEXT RADIX DIGIT IN
+CIF02
+       MOVB @R0LB,@1(R4)      PUT HIGHEST ORDER RADIX DIGIT
+*                             IN
+       MOVB @R3LB,*R4         PUT EXPONENT IN
+       INV  R5                IS RESULT POSITIVE?
+       JLT  CIFRT             YES - SIGN IS CORRECT
+       NEG  *R4               NO - MAKE IT NEGATIVE
+CIFRT  RT
+*
+*===========================================================
+*** Link to device service routine
+*
+DLENTR MOV  *R14+,R5          Fetch program type for link
+       SZCB @H20,R15          Reset equal bit
+       MOV  @SCNAME,R0        Fetch pointer into PAB
+       MOV  R0,R9             Save pointer
+       AI   R9,-8             Adjust pointer to flag byte
+       BLWP @VSBR             Read device name length
+       MOVB R1,R3             Store it elsewhere
+       SRL  R3,8              Make it a word value
+       SETO R4                Initialize a counter
+       LI   R2,NAMBUF         Point to NAMBUF
+LNK$LP INC  R0                Point to next char of name
+       INC  R4                Increment character counter
+       C    R4,R3             End of name?
+       JEQ  LNK$LN            Yes
+       BLWP @VSBR             Read current character
+       MOVB R1,*R2+           Move it to NAMBUF
+       CB   R1,@DECMAL        Is it a decimal point?
+       JNE  LNK$LP            No
+LNK$LN MOV  R4,R4             Is name length zero?
+       JEQ  LNKERR            Yes, error
+       CI   R4,7              Is name length > 7?
+       JGT  LNKERR            Yes, error
+       CLR  @CRULST
+       MOV  R4,@SCLEN-1       Store name length for search
+       MOV  R4,@SAVLEN        Save device name length
+       INC  R4                Adjust it
+       A    R4,@SCNAME        Point to position after name
+       MOV  @SCNAME,@SAVPAB   Save pointer into device name
+*
+*** Search ROM CROM GROM for DSR
+*
+SROM   LWPI GPLWS             Use GPL workspace to search
+       CLR  R1                Version found of DSR etc.
+       LI   R12,>0F00         Start over again
+NOROM  MOV  R12,R12           Anything to turn off
+       JEQ  NOOFF             No
+       SBZ  0                 Yes, turn it off
+NOOFF  AI   R12,>0100         Next ROM'S turn on
+       CLR  @CRULST           Clear in case we're finished
+       CI   R12,>2000         At the end
+       JEQ  NODSR             No more ROMs to turn on
+       MOV  R12,@CRULST       Save address of next CRU
+       SBO  0                 Turn on ROM
+       LI   R2,>4000          Start at beginning
+       CB   *R2,@HAA          Is it a valid ROM?
+       JNE  NOROM             No
+       A    @TYPE,R2          Go to first pointer
+       JMP SGO2
+SGO    MOV  @SADDR,R2         Continue where we left off
+       SBO  0                 Turn ROM back on
+SGO2   MOV  *R2,R2            Is address a zero
+       JEQ  NOROM             Yes, no program to look at
+       MOV  R2,@SADDR         Remember where we go next
+       INCT R2                Go to entry point
+       MOV  *R2+,R9           Get entry address
+*
+*** See if name matches
+*
+       MOVB @SCLEN,R5         Get length as counter
+       JEQ  NAME2             Zero length, don't do match
+       CB   R5,*R2+           Does length match?
+       JNE  SGO               No
+       SRL  R5,8              Move to right place
+       LI   R6,NAMBUF         Point to NAMBUF
+NAME1  CB   *R6+,*R2+         Is character correct?
+       JNE  SGO               No
+       DEC  R5                More to look at?
+       JNE  NAME1             Yes
+NAME2  INC  R1                Next version found
+       MOV  R1,@SAVVER        Save version number
+       MOV  R9,@SAVENT        Save entry address
+       MOV  R12,@SAVCRU       Save CRU address
+       BL   *R9               Match, call subroutine
+       JMP  SGO               Not right version
+       SBZ  0                 Turn off ROM
+       LWPI DLNKWS            Select DSRLNK workspace
+       MOV  R9,R0             Point to flag byte in PAB
+       BLWP @VSBR             Read flag byte
+       SRL  R1,13             Just want the error flags
+       JNE  IOERR             Error!
+       RTWP
+*
+*** Error handling
+*
+NODSR  LWPI DLNKWS       Select DSRLNK workspace
+LNKERR CLR  R1           Clear the error flags
+IOERR  SWPB R1
+       MOVB R1,*R13      Store error flags in calling R0
+       SOCB @H20,R15     Indicate an error occured
+       RTWP              Return to caller

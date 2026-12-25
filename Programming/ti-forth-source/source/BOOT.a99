@@ -1,0 +1,188 @@
+       TITL 'FORTH BOOT PROGRAM'
+       IDT  'BOOT'
+************************************************************
+TEMP0  EQU  0
+TEMP1  EQU  1
+TEMP2  EQU  2
+TEMP3  EQU  3
+TEMP4  EQU  4
+TEMP5  EQU  5
+TEMP6  EQU  6
+TEMP7  EQU  7
+U      EQU  8
+SP     EQU  9
+W      EQU  10
+LINK   EQU  11
+CRU    EQU  12
+IP     EQU  13
+R      EQU  14
+NEXT   EQU  15
+************************************************************
+MAINWS EQU  >8300        IN CONSOLE CPU RAM
+SUBPTR EQU  >8356        POINTS TO SUBROUTINE NAMES IN VDP
+DSKERR EQU  >8350        DISK DSR ERROR CODES HERE
+************************************************************
+       DEF  BOOT
+       REF  VWTR,VDPWA,VDPWD
+       REF  VMBW,DSRLNK,VMBR
+*
+FF9900 EQU  >A000
+VSPTR  EQU  >836E
+KYSTAT EQU  >837C
+FAC    EQU  >834A
+GRMWA  EQU  >9C02
+GRMRA  EQU  >9802
+GRMRD  EQU  >9800
+SVGPRT EQU  >3C70
+GRMSAV EQU  >3CD6
+RTFGPL EQU  >3AB0
+UBASE0 EQU  >3944
+ENTLNK EQU  >3A2A
+GPLLNK EQU  >3A06
+XMLTAB EQU  >0CFA
+CIFENT EQU  >3B32
+************************************************************
+PAB    EQU  >F80
+PDATA  DATA >0500,>1000,0,>8B6+>1C72,>000E
+       TEXT 'DSK1.FORTHSAVE'
+       EVEN
+************************************************************
+       DORG >832E
+DODOES DECT SP           DUMMY COPY TO GET ADRESSES
+       MOV  W,*SP
+       MOV  LINK,W
+DOCOL  DECT R
+       MOV  IP,*R
+       MOV  W,IP
+$NEXT  MOV  *IP+,W
+DOEXEC MOV  *W+,TEMP1
+       B    *TEMP1
+$SEMIS MOV  *R+,IP
+       MOV  *IP+,W
+       MOV  *W+,TEMP1
+       B    *TEMP1
+*
+*
+       AORG >C000
+FMOVE  DECT SP           COPY TO MOVE TO CONSOLE RAM
+       MOV  W,*SP
+       MOV  LINK,W
+       DECT R
+       MOV  IP,*R
+       MOV  W,IP
+       MOV  *IP+,W
+       MOV  *W+,TEMP1
+       B    *TEMP1
+       MOV  *R+,IP
+       MOV  *IP+,W
+       MOV  *W+,TEMP1
+       B    *TEMP1
+*
+BOOT   LWPI MAINWS
+       LIMI 0
+       LI   TEMP0,PAB
+       LI   TEMP1,PDATA
+       LI   TEMP2,>20
+       BLWP @VMBW
+       LI   TEMP6,PAB+9
+       MOV  TEMP6,@SUBPTR
+       BLWP @DSRLNK
+       DATA 8
+       LI   TEMP0,>1000
+       LI   TEMP1,>3424
+       LI   TEMP2,>8B6
+       BLWP @VMBR
+       LI   TEMP0,>18B6
+       LI   TEMP1,>A000
+       LI   TEMP2,>1C72
+       BLWP @VMBR
+       MOVB @GRMRA,TEMP1
+       SWPB TEMP1
+       MOVB @GRMRA,TEMP1
+       SWPB TEMP1
+       AI   TEMP1,-3
+       MOV  TEMP1,@GRMSAV
+       INC  TEMP1
+       MOVB TEMP1,@GRMWA
+       SWPB TEMP1
+       MOVB TEMP1,@GRMWA
+       NOP
+       MOVB @GRMRD,TEMP1
+       MOV  TEMP1,TEMP2
+       SRL  TEMP1,12
+       SLA  TEMP1,1
+       SLA  TEMP2,4
+       SRL  TEMP2,11
+       A    @XMLTAB(TEMP1),TEMP2
+       MOV  @>2030,@SVGPRT       >2030 IS SVGPRT USED BY E/A LOADER
+       LI   TEMP1,RTFGPL
+       MOV  TEMP1,*TEMP2
+       LI   TEMP1,BOOT-FMOVE
+       LI   TEMP2,FMOVE
+       LI   TEMP3,DODOES
+MLOOP  MOV  *TEMP2+,*TEMP3+
+       DECT TEMP1
+       JNE  MLOOP
+*
+*** INITIALIZE VDP STUFF
+*
+       LI   TEMP0,>01B0  BLANK SCREEN
+       BLWP @VWTR
+       LI   TEMP0,>030E  SET COLOR TABLE AT >0380
+       BLWP @VWTR
+       LI   TEMP0,>0401  SET PATTERN DESCRIPTOR TABLE >0800
+       BLWP @VWTR
+       LI   TEMP0,>0506  SET SPRITE ATTRIBUTE TABLE >0300
+       BLWP @VWTR
+       LI   TEMP0,>0601  SET SPRITE DESCRIPTOR TABLE >0800
+       BLWP @VWTR
+       LI   TEMP0,>07F4  SET TEXTMODE COLORS
+       BLWP @VWTR
+       LI   TEMP0,>2000  BLANK
+       LI   TEMP1,>960   TEXT-MODE SCREEN SIZE
+       LI   TEMP2,>0     SCREEN STARTS AT 0
+       BL   @FILLER      CLEAR SCREEN
+       LI   TEMP0,>FF00  CHAR FF
+       LI   TEMP1,>2048  BLOCK SIZE
+       LI   TEMP2,>800   STARTING LOCATION IN VDP
+       BL   @FILLER      FILL AREA WITH FF'S
+       LI   TEMP0,>81F0
+       SWPB TEMP0
+       MOVB TEMP0,@>83D4 USED TO UPDATE VDP REG EACH KEYSTROKE
+       MOVB TEMP0,@VDPWA FORCE TEXT MODE
+       SWPB TEMP0
+       MOVB TEMP0,@VDPWA
+       LI   TEMP0,>900   VDP LOCATION
+       MOV  TEMP0,@FAC
+       CLR  TEMP1        CLEAR GPL STATUS
+       MOVB TEMP1,@KYSTAT
+       LI   TEMP7,>3E0
+       MOV  TEMP7,@VSPTR
+       BLWP @GPLLNK      LOAD CAPITAL LETTER SHAPES
+       DATA >0018
+       LI   TEMP2,CIFENT
+       MOV  TEMP2,@>2006
+       LI   TEMP2,>1200
+       CB   TEMP2,@3     IF BYTE @3 IN THE CONSOLE IS >12 IT'S A 99/4
+       JEQ  FOUR         DON'T LOAD LOWER CASE IN A 99/4
+       LI   TEMP0,>0B00
+       MOV  TEMP0,@FAC
+       MOVB TEMP1,@KYSTAT
+       BLWP @GPLLNK      LOAD LOWER CASE IN 99/4A
+       DATA >004A
+*
+FOUR   LI   TEMP1,UBASE0
+       B    @FF9900      BRANCH TO ACMSRC
+*
+FILLER ORI  TEMP2,>4000  SET BIT FOR VDP WRITE
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA LS BYTE FIRST
+       SWPB TEMP2
+       MOVB TEMP2,@VDPWA THEN MS BYTE
+       NOP               KILL TIME
+FLLOOP MOVB TEMP0,@VDPWD WRITE A BYTE
+       DEC  TEMP1
+       JNE  FLLOOP       NOT DONE, FILL ANOTHER
+       B    *LINK
+*
+       END  BOOT

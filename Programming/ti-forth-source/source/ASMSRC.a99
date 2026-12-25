@@ -1,0 +1,4 @@
+       COPY "DSK2.ASMSRC1"
+       COPY "DSK2.ASMSRC2"
+       COPY "DSK2.ASMSRC3"
+       END
