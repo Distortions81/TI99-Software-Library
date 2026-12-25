@@ -1,19 +1,20 @@
 # TI-99/4A Software Library
 
-[**Download the complete library**](https://github.com/Distortions81/TI99-Software-Library/releases/download/v1.4.0/TI99-Software-Library-1.4.0.zip) · [CSV catalog](CATALOG.csv) · [Checksums](SHA256SUMS)
+[**Download the complete library**](https://github.com/Distortions81/TI99-Software-Library/releases/download/v1.5.0/TI99-Software-Library-1.5.0.zip) · [CSV catalog](CATALOG.csv) · [Checksums](SHA256SUMS)
 
-**216 entries** across games, education, programming, utilities and more. The catalog includes distinct editions, source collections and one Geneve utility. Click a title for its files, loading instructions, credits and redistribution terms.
+**236 entries** across games, education, programming, utilities and more. The catalog includes distinct editions, source collections and one Geneve utility. Click a title for its files, loading instructions, credits and redistribution terms.
 
 **Sharing the library** · Keep the complete collection free of charge. Some authors prohibit resale or copying fees, and some programs are restricted to noncommercial use. Keep each program’s notices, documentation and required source together. Check the individual guide before redistributing a program separately.
 
 ### Where to start
 
-- **TI BASIC** · Try [TI Breakout](Games/ti-breakout/) or [Reverso](Games/reverso/).
+- **TI BASIC** · Try [TI Breakout](Games/ti-breakout/), [Reverso](Games/reverso/) or [Hungarian Squares](Games/hungarian-squares/).
 - **Extended BASIC** · Try [Panzer Strike](Games/panzer-strike/) with 32K and DSK1, or [Leaper](Games/leaper/) with a joystick.
 - **Programming** · Explore [TI Forth](Programming/ti-forth/), its [assembly source disks](Programming/ti-forth-source/), [Super Bugger](Programming/super-bugger/) and [Nuts & Bolts](Programming/nuts-and-bolts/).
+- **Graphics** · Create title cards with [Video Titler](Graphics/video-titler/) or plot a function with [Plotter](Graphics/plotter-9/).
 - **Applications** · Apply the [TI-Writer](Utilities/ti-writer-update/) and [Multiplan](Utilities/multiplan-update/) updates to working copies of your own disks.
 
-**Before running** · The memory expansion test overwrites expansion memory, including RAM disks. Back up your files first. Use working copies for programs that write to disk. Ed’s Sprite Editor includes a delete command.
+**Before running** · The memory expansion test overwrites expansion memory, including RAM disks. Back up your files first. Use working copies for programs that write to disk. Ed’s Sprite Editor includes a delete command. [DISKO](Utilities/disko/) can overwrite a sector with FCTN+8. Use a write-protected copy for inspection.
 
 [Games](#games) · [Education](#education) · [Demos](#demos) · [Sound](#sound) · [Graphics](#graphics) · [Utilities](#utilities) · [Diagnostics](#diagnostics) · [Programming](#programming) · [Geneve](#geneve) · [File formats](#file-formats) · [Sources](#sources)
 
@@ -48,6 +49,7 @@
 | [Golf](Games/golf/) | A. McMath (SSPD catalog credit) | TI BASIC |
 | [Hangman Plus](Games/hangman-plus/) | Tigercub Software | TI BASIC |
 | [Haunted Graveyard](Games/haunted-graveyard/) | Tigercub Software | Extended BASIC |
+| [Hungarian Squares](Games/hungarian-squares/) | Stephen Shaw | TI BASIC |
 | [Jelly Beans](Games/jelly-beans/) | Tigercub Software | Extended BASIC |
 | [Leaper](Games/leaper/) | S. Michel | Extended BASIC and joystick |
 | [Long Division Cryptograms](Games/long-division-cryptograms/) | Tigercub Software | Extended BASIC |
@@ -77,6 +79,7 @@
 | [Scrambulation](Games/scrambulation/) | Tigercub Software | Extended BASIC |
 | [Scrum](Games/scrum/) | Tigercub Software | Extended BASIC |
 | [SeaWolf](Games/seawolf/) | Ian J. Howle | 32K expansion and an E/A option 5 loader |
+| [Secret Agent](Games/secret-agent/) | Malcolm Adams · Addatex | Extended BASIC, 32K and disk drive |
 | [Sheep Dog](Games/sheep-dog/) | Jim Peterson / Tigercub Software | Extended BASIC |
 | [Simon Says!](Games/simon-says/) | Tigercub Software | Extended BASIC with speech and joystick |
 | [Six Number Guessing Games](Games/six-number-guessing-games/) | Tigercub Software | Extended BASIC |
@@ -84,6 +87,7 @@
 | [Slinky](Games/slinky/) | Tigercub Software | TI BASIC |
 | [Snerk](Games/snerk/) | Tigercub Software | Extended BASIC and 32K |
 | [Space Zap Deluxe](Games/space-zap-deluxe/) | Ian J. Howle | 32K expansion and an E/A option 5 loader |
+| [Spontaneous Reaction](Games/spontaneous-reaction/) | Malcolm Adams · Addatex | Extended BASIC, 32K and disk drive |
 | [Spring Heeled Jack](Games/spring-heeled-jack/) | Graham Marshall | Extended BASIC |
 | [Squinch](Games/squinch/) | Tigercub Software | Extended BASIC |
 | [Squinch No. 2 (hard words)](Games/squinch-no-2-hard-words/) | Tigercub Software | Extended BASIC |
@@ -187,13 +191,23 @@
 | [4×4-Bit Graphics Utility](Graphics/4x4-bit-graphics-utility/) | Tigercub Software | Extended BASIC |
 | [Bargraffer](Graphics/bargraffer/) | Tigercub Software | Extended BASIC and 32K |
 | [Ed’s Sprite Editor and Viewer](Graphics/sprite-editor/) | Edgar Dohmann | Extended BASIC and a working disk |
+| [Font Turner](Graphics/font-turner/) | Bruce Harrison | 32K, Editor/Assembler and disk drive |
+| [Instance Editor](Graphics/instance-editor/) | Bruce Harrison | 32K, Editor/Assembler and disk drive |
 | [KWIKFONT 1.0](Graphics/kwikfont/) | Wayne Stith | 32K expansion and an E/A option 5 loader |
 | [MAX-RLE](Graphics/max-rle/) | Travis Watford | 32K expansion and an E/A option 5 loader |
+| [Plot24 · 24-pin edition](Graphics/plotter-24/) | Bruce Harrison | Extended BASIC, 32K and disk drive |
+| [Plotter · 9-pin edition](Graphics/plotter-9/) | Bruce Harrison | Extended BASIC, 32K and disk drive |
 | [Random Character Generator](Graphics/random-character-generator/) | Tigercub Software | Extended BASIC |
 | [Segmented Bar Graph](Graphics/segmented-bar-graph/) | Tigercub Software | Extended BASIC |
 | [Sprite Builder · versions 2 and 4](Graphics/sprite-builder/) | John E. Taylor | Extended BASIC, 32K and DSK1 |
+| [TI-Artist Slideshow · 50 Hz](Graphics/slideshow-50/) | Bruce Harrison | 32K, Editor/Assembler and disk drive |
+| [TI-Artist Slideshow · 60 Hz](Graphics/slideshow-60/) | Bruce Harrison | 32K, Editor/Assembler and disk drive |
+| [TIACOLOR](Graphics/tiacolor/) | Bruce Harrison | 32K, Editor/Assembler, disk drive and compatible color printer |
+| [TIAPRINT · 24-pin edition](Graphics/tiaprint-24/) | Bruce Harrison | 32K, Editor/Assembler, disk drive and 24-pin printer |
+| [TIAPRINT · 9-pin edition](Graphics/tiaprint-9/) | Bruce Harrison | 32K, Editor/Assembler, disk drive and 9-pin printer |
 | [Tigercub 4×4-Bit Doodler](Graphics/tigercub-4x4-bit-doodler/) | Tigercub Software | Extended BASIC |
 | [Tigercub Graphics Designer](Graphics/tigercub-graphics-designer/) | Jim Peterson · Tigercub Software | Extended BASIC, joystick recommended |
+| [Video Titler and Drawing Program](Graphics/video-titler/) | Bruce Harrison | 32K, Editor/Assembler and disk drive |
 
 ## Utilities
 
@@ -210,6 +224,7 @@
 | [Console Label](Utilities/console-label/) | Mike Machonis | Extended BASIC and printer |
 | [Disk Label](Utilities/disk-label/) | Ed Machonis | Extended BASIC and printer |
 | [Disk Labeler 1.00](Utilities/disk-labeler/) | Bill Wood | Extended BASIC with 32K and a compatible PIO printer |
+| [DISKO · Disk Patch](Utilities/disko/) | Texas Instruments | 32K, Editor/Assembler and disk drive |
 | [Download File Converter](Utilities/download-file-converter/) | Bruce Harrison | 32K expansion and an E/A option 5 loader |
 | [DT/STAMP](Utilities/date-stamp/) | Harold C. Hoyt Jr. | Extended BASIC and 32K |
 | [DV80 Reader](Utilities/dv80-reader/) | Art Byers | Extended BASIC |
@@ -261,16 +276,22 @@
 
 | Title | Author | Requirements |
 |---|---|---|
+| [Advanced Half Bit Map Support](Programming/advanced-half-bitmap/) | Bruce Harrison | 32K, Editor/Assembler and disk drive |
+| [C99 Utilities](Programming/c99-utilities/) | Bruce Harrison | 32K, Editor/Assembler and disk drive for demos |
 | [Disassembler 2.0](Programming/disassembler/) | A. L. Beard | Extended BASIC with 32K |
 | [Extended BASIC Subprograms](Programming/earl-raguse-subprograms/) | Earl Raguse | Extended BASIC with MERGE and disk storage |
+| [Fast Random Number Routines](Programming/fast-random-numbers/) | Bruce Harrison | Extended BASIC, 32K and disk drive |
+| [Harrison’s XB Compiler](Programming/harrison-xb-compiler/) | Bruce Harrison | 32K, Editor/Assembler, disk drive and TI Extended BASIC |
 | [NEATLIST](Programming/neatlist/) | Danny Michael | Extended BASIC, 32K and DSK1 |
 | [New Horizons Extended BASIC Routines](Programming/new-horizons/) | New Horizons Users Group · John Clulow and David R. Romer | Extended BASIC, 32K and DSK1 |
 | [Nuts & Bolts · Volumes 1–3](Programming/nuts-and-bolts/) | Jim Peterson and contributors | Extended BASIC with MERGE |
+| [Random Number and Card Utilities](Programming/xb-random-utilities/) | Bruce Harrison | Extended BASIC, 32K and disk drive |
 | [Scrunched Numbers](Programming/scrunched-numbers/) | Tigercub Software | TI BASIC |
 | [Super Bugger 3.1](Programming/super-bugger/) | Navarone Industries | 32K, disk controller and Editor/Assembler |
 | [TI Forth 3.0](Programming/ti-forth/) | Texas Instruments · Leon Tietz and Leslie O’Hagan | 32K, Editor/Assembler and DSK1 |
 | [TI Forth assembly source disks](Programming/ti-forth-source/) | Texas Instruments | Editor/Assembler and DSK2 for the COPY paths |
 | [Tigercub Supertrace](Programming/tigercub-supertrace/) | Tigercub Software | Extended BASIC |
+| [Timeout](Programming/timeout/) | Bruce Harrison and Harry Wilhelm | Extended BASIC, 32K and disk drive |
 
 ## Geneve
 
@@ -283,8 +304,8 @@
 | Files | How to use them |
 |---|---|
 | `.BAS` and `.XB` | Raw tokenized TI BASIC and Extended BASIC programs. Use a compatible loader or import as a TI PROGRAM file. A file inside a source directory can instead be a text listing. |
-| `.tfi` | TIFILES containers. Import into a TI filesystem or use a compatible emulator directory. Preserve the internal filenames and keep all segments together. Editor/Assembler (E/A) option 5 runs program files. Option 3 loads object files. |
-| `.DSK` | Mount a working copy as a sector disk image. The TI Forth system disk and Panzer Strike each use DSK1. For assembly, the source disks refer to DSK2. |
+| `.tfi` | TIFILES containers. Import into a TI filesystem or use a compatible emulator directory. Preserve the internal filenames and keep all segments together. Editor/Assembler (E/A) option 5 runs program files. Option 3 loads object files. Long Extended BASIC programs need support for INTERNAL/VARIABLE 254 records. |
+| `.DSK` | Mount a working copy as a sector disk image. The TI Forth system disk, Panzer Strike and Timeout each use DSK1. Distribute Timeout as a complete disk. For assembly, the source disks refer to DSK2. |
 | `.a99` | Readable TMS9900 assembly listings. Original TI records are on the accompanying source disks. |
 | `.rpk` | Mount in a cartridge emulator with support for that package type. |
 | `.C` and `.G` | Raw CPU ROM and GROM images. Keep pairs together with matching names. |
@@ -294,7 +315,7 @@ You supply the console, interpreters, applicable cartridges and peripherals. On 
 
 ## Sources
 
-The catalog distinguishes public-domain declarations, software licenses and author-specific sharing permissions. Many original notices are embedded in BASIC listings. Line numbers refer to the supplied edition. Other files on a source disk can have different terms.
+The catalog distinguishes public-domain declarations, software licenses and author-specific sharing permissions. When a release is documented by a historical report, the guide identifies the publication and distinguishes that report from a direct author notice. Many original notices are embedded in BASIC listings. Line numbers refer to the supplied edition. Other files on a source disk can have different terms.
 
 For historical titles, source hashes refer to normalized sector images. They can differ from the hash of a track dump or ZIP. Some old programs display period contact information. Treat it as historical credit. For a correction or rights concern, [open an issue](https://github.com/Distortions81/TI99-Software-Library/issues) with the title, version and supporting evidence.
 
